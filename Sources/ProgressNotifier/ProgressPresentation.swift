@@ -12,6 +12,8 @@ enum ThreadGroupSymbol: String, CaseIterable {
 /// A single animation clock owns row geometry, empty state, mode changes and the window frame.
 final class ProgressPresentation: ObservableObject {
     struct Row: Identifiable {
+        static let headerBandHeight: CGFloat = 20
+
         var item: ProgressItem
         var presence: CGFloat
         var detailsHeight: CGFloat = 64
@@ -195,7 +197,7 @@ final class ProgressPresentation: ObservableObject {
     }
 
     func headerHeight(_ row: Row) -> CGFloat {
-        row.timeline?.startsGroup == true ? 18 * expansion : 0
+        row.timeline?.startsGroup == true ? (Row.headerBandHeight + 3) * expansion : 0
     }
 
     static func timelineInset(_ row: Row) -> CGFloat {

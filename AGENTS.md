@@ -68,6 +68,8 @@ packages resources and the icon, and ad-hoc signs `build/Progress Notifier.app`.
    completion sound. For layout changes, check H recall, C clear, M mode changes,
    rapid reversals, Up/Down and J/K task selection, D scoped to the selected task,
    and scrolling only after the stack reaches the screen limit.
+   For timeline styling, capture the native panel in both appearances with
+   `PROGRESS_NOTIFIER_CAPTURE_DIR=/absolute/output/path swift test --filter ChatTimelinePresentationTests/testNativeTimelineGeometryAcrossModesAndDetailReversals`.
 
 The local app, restart, health check, and matching executable hashes have been
 verified. No remote fleet runtime is involved in this deployment.

@@ -69,10 +69,11 @@ final class ChatTimelinePresentationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let model = ProgressModel(stateURL: directory.appendingPathComponent("state.json"), completionFeedback: {})
         let parent = UUID()
-        func post(_ name: String, progress: Double, run: UUID? = nil, owner: UUID? = nil) throws {
-            let value = ProgressUpdate(name: name, progress: progress, etaSeconds: 120, project: "progress-notifier",
+        func post(_ name: String, progress: Double, run: UUID? = nil, owner: UUID? = nil,
+                  project: String = "progress-notifier", chat: String = "chat-preview") throws {
+            let value = ProgressUpdate(name: name, progress: progress, etaSeconds: 120, project: project,
                                        description: "Checking timeline presentation and child ownership",
-                                       t3Thread: .init(environmentId: "mac", threadId: "chat-preview"),
+                                       t3Thread: .init(environmentId: "mac", threadId: chat),
                                        isChild: owner == nil ? nil : true, runId: run, parentRunId: owner)
             let body = try JSONEncoder().encode(value)
             var wire = Data("POST /items HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\n\r\n".utf8)
@@ -86,6 +87,7 @@ final class ChatTimelinePresentationTests: XCTestCase {
         try post("Group chat followups", progress: 62, run: parent)
         try post("Explore layouts", progress: 80, run: UUID(), owner: parent)
         try post("Review API compatibility", progress: 35, run: UUID(), owner: parent)
+        try post("Draw network routes", progress: 75, project: "home-assistant", chat: "chat-routes")
         let presentation = ProgressPresentation(compact: false)
         presentation.maximumHeight = 1600
         let panel = NSPanel(contentRect: CGRect(x: 0, y: 0, width: 370, height: 800),
@@ -108,7 +110,9 @@ final class ChatTimelinePresentationTests: XCTestCase {
             XCTAssertEqual(host.bounds.width, presentation.windowWidth, accuracy: 1)
             XCTAssertEqual(host.bounds.height, presentation.windowHeight, accuracy: 1)
             XCTAssertFalse(presentation.needsScrolling)
-            XCTAssertEqual(presentation.rows.count, 5)
+            XCTAssertEqual(presentation.rows.count, 6)
+            let headerHeights = presentation.rows.map { presentation.headerHeight($0) }
+            XCTAssertEqual(headerHeights, compact ? [0, 0, 0, 0, 0, 0] : [23, 0, 0, 0, 0, 23])
             XCTAssertTrue(presentation.rows.allSatisfy { $0.detailsHeight > 0 && $0.presence == 1 })
             if let capture, let target = ProcessInfo.processInfo.environment["PROGRESS_NOTIFIER_CAPTURE_DIR"] {
                 // Capture after the update pulse settles; geometry assertions above also cover the pulse.
@@ -120,7 +124,10 @@ final class ChatTimelinePresentationTests: XCTestCase {
                 try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent(capture + ".png"))
             }
         }
-        try settle(false, capture: "expanded")
+        panel.appearance = NSAppearance(named: .darkAqua)
+        try settle(false, capture: "expanded-dark")
+        panel.appearance = NSAppearance(named: .aqua)
+        try settle(false, capture: "expanded-light")
         let active = try XCTUnwrap(model.displayItems.first { !$0.completing && !$0.isChild })
         presentation.focus(active.id, animated: false)
         try settle(true, capture: "compact")

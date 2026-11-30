@@ -765,11 +765,15 @@ struct ProgressCard: View {
             if row.timeline?.startsGroup == true {
                 HStack(spacing: 6) {
                     ProjectIconView(project: row.item.project ?? row.item.name, icon: row.item.projectIcon, size: 13)
-                    Text(row.item.project ?? "T3 chat").font(.system(size: 10, weight: .medium)).lineLimit(1)
+                    Text(row.item.project ?? "T3 chat").font(.system(size: 10, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 4)
                     Text(String(row.item.t3Thread?.threadId.suffix(6) ?? ""))
                         .font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
                 }
+                .padding(.horizontal, 5)
+                .frame(height: ProgressPresentation.Row.headerBandHeight)
+                .background(.primary.opacity(colorScheme == .light ? 0.12 : 0.14),
+                            in: RoundedRectangle(cornerRadius: 4))
                 .frame(height: presentation.headerHeight(row), alignment: .top)
                 .opacity(Double(expansion)).clipped().accessibilityHidden(expansion < 0.5)
             }
